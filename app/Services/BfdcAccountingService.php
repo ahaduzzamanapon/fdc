@@ -126,6 +126,120 @@ class BfdcAccountingService
         return 'Morning';
     }
 
+    /**
+     * Map arbitrary or Bengali unit string into Subrahost canonical unit.
+     * Allowed: Shift, Foot, Kw, Ton, Person, Monthly.
+     */
+    public function mapUnitName(?string $rawUnit): string
+    {
+        if (empty($rawUnit)) {
+            return 'Shift';
+        }
+
+        $u = mb_strtolower(trim($rawUnit), 'UTF-8');
+
+        if (str_contains($u, 'foot') || str_contains($u, 'ft') || str_contains($u, 'ফুট')) {
+            return 'Foot';
+        }
+        if (str_contains($u, 'kw') || str_contains($u, 'kilowatt') || str_contains($u, 'কিলোওয়াট')) {
+            return 'Kw';
+        }
+        if (str_contains($u, 'ton') || str_contains($u, 'টন')) {
+            return 'Ton';
+        }
+        if (str_contains($u, 'person') || str_contains($u, 'জন') || str_contains($u, 'ব্যক্তি')) {
+            return 'Person';
+        }
+        if (str_contains($u, 'month') || str_contains($u, 'মাস')) {
+            return 'Monthly';
+        }
+
+        return 'Shift';
+    }
+
+    /**
+     * Map arbitrary or Bengali category/section string into Subrahost canonical section.
+     */
+    public function mapSectionName(?string $rawSection): string
+    {
+        if (empty($rawSection)) {
+            return 'Other Direct Income';
+        }
+
+        $validSections = [
+            'Bangabandhu Sheik Mujib Film City',
+            'Bulb Fuse',
+            'Camera & Camera Equipment',
+            'Editing',
+            'Floor & Set',
+            'Income From Electricity (Direct)',
+            'Income from Water (Direct)',
+            'Income from Water (Indirect)',
+            'Laboratory',
+            'Light & Light Equipment',
+            'Make-up-Room',
+            'Other Direct Income',
+            'Recording',
+            'Set Metarial',
+            'Store Room Rent (Production)',
+            'VAT Payable (Production)',
+        ];
+
+        $trimmed = trim($rawSection);
+        foreach ($validSections as $valid) {
+            if (strcasecmp($trimmed, $valid) === 0) {
+                return $valid;
+            }
+        }
+
+        $s = mb_strtolower($trimmed, 'UTF-8');
+
+        if (str_contains($s, 'ফিল্ম সিটি') || str_contains($s, 'film city')) {
+            return 'Bangabandhu Sheik Mujib Film City';
+        }
+        if (str_contains($s, 'বাল্ব') || str_contains($s, 'ফিউজ') || str_contains($s, 'bulb') || str_contains($s, 'fuse')) {
+            return 'Bulb Fuse';
+        }
+        if (str_contains($s, 'ক্যামেরা') || str_contains($s, 'camera')) {
+            return 'Camera & Camera Equipment';
+        }
+        if (str_contains($s, 'এডিটিং') || str_contains($s, 'editing')) {
+            return 'Editing';
+        }
+        if (str_contains($s, 'স্পট') || str_contains($s, 'ফ্লোর') || str_contains($s, 'floor')) {
+            return 'Floor & Set';
+        }
+        if (str_contains($s, 'বিদ্যুৎ') || str_contains($s, 'electricity')) {
+            return 'Income From Electricity (Direct)';
+        }
+        if (str_contains($s, 'পানি') || str_contains($s, 'water')) {
+            return 'Income from Water (Direct)';
+        }
+        if (str_contains($s, 'ল্যাব') || str_contains($s, 'lab')) {
+            return 'Laboratory';
+        }
+        if (str_contains($s, 'লাইট') || str_contains($s, 'light')) {
+            return 'Light & Light Equipment';
+        }
+        if (str_contains($s, 'মেকআপ') || str_contains($s, 'make-up') || str_contains($s, 'makeup')) {
+            return 'Make-up-Room';
+        }
+        if (str_contains($s, 'শব্দ') || str_contains($s, 'রেকর্ডিং') || str_contains($s, 'recording') || str_contains($s, 'sound')) {
+            return 'Recording';
+        }
+        if (str_contains($s, 'সেট মেটারিয়াল') || str_contains($s, 'set metarial') || str_contains($s, 'set material')) {
+            return 'Set Metarial';
+        }
+        if (str_contains($s, 'স্টোর') || str_contains($s, 'store')) {
+            return 'Store Room Rent (Production)';
+        }
+        if (str_contains($s, 'ভ্যাট') || str_contains($s, 'vat')) {
+            return 'VAT Payable (Production)';
+        }
+
+        return 'Other Direct Income';
+    }
+
     // =========================================================================
     // 1. PARTY API (POST /api/v1/party)
     // =========================================================================
@@ -204,7 +318,8 @@ class BfdcAccountingService
     public function pushRateCardToAccounting(\App\Models\Item $item, ?string $shift = null): array
     {
         $correlationId = (string) Str::uuid();
-        $section = $item->category ? ($item->category->name_bn ?: $item->category->name_en) : 'General Section';
+        $rawSection = $item->category ? ($item->category->name_en ?: $item->category->name_bn) : 'Other Direct Income';
+        $section = $this->mapSectionName($rawSection);
         $subSection = $item->name_bn ?: ($item->name_en ?: "Item-{$item->id}");
 
         // Auto-detect shift or fallback to Morning
@@ -298,17 +413,19 @@ class BfdcAccountingService
 
                 if ($booking->details && count($booking->details) > 0) {
                     foreach ($booking->details as $d) {
-                        $itemUnit = 'Shift';
+                        $rawUnit = 'Shift';
                         if ($d->item && $d->item->unit) {
-                            $itemUnit = $d->item->unit->name_en ?: ($d->item->unit->name_bn ?: 'Shift');
+                            $rawUnit = $d->item->unit->name_en ?: ($d->item->unit->name_bn ?: 'Shift');
                         }
+                        $itemUnit = $this->mapUnitName($rawUnit);
 
-                        $sectionName = 'General Section';
+                        $rawSection = 'Other Direct Income';
                         if ($d->item && $d->item->category) {
-                            $sectionName = $d->item->category->name_bn ?: ($d->item->category->name_en ?: 'General Section');
+                            $rawSection = $d->item->category->name_en ?: ($d->item->category->name_bn ?: 'Other Direct Income');
                         } elseif (!empty($d->catagori)) {
-                            $sectionName = $d->catagori;
+                            $rawSection = $d->catagori;
                         }
+                        $sectionName = $this->mapSectionName($rawSection);
 
                         $subSectionName = $d->item ? ($d->item->name_bn ?: ($d->item->name_en ?: "Item-{$d->item_id}")) : 'General Item';
 
@@ -352,15 +469,17 @@ class BfdcAccountingService
 
                 if ($package->details && count($package->details) > 0) {
                     foreach ($package->details as $pd) {
-                        $itemUnit = 'Shift';
+                        $rawUnit = 'Shift';
                         if ($pd->item && $pd->item->unit) {
-                            $itemUnit = $pd->item->unit->name_en ?: ($pd->item->unit->name_bn ?: 'Shift');
+                            $rawUnit = $pd->item->unit->name_en ?: ($pd->item->unit->name_bn ?: 'Shift');
                         }
+                        $itemUnit = $this->mapUnitName($rawUnit);
 
-                        $sectionName = 'Package Section';
+                        $rawSection = 'Other Direct Income';
                         if ($pd->item && $pd->item->category) {
-                            $sectionName = $pd->item->category->name_bn ?: ($pd->item->category->name_en ?: 'Package Section');
+                            $rawSection = $pd->item->category->name_en ?: ($pd->item->category->name_bn ?: 'Other Direct Income');
                         }
+                        $sectionName = $this->mapSectionName($rawSection);
 
                         $subSectionName = $pd->item ? ($pd->item->name_bn ?: ($pd->item->name_en ?: 'Package Item')) : 'Package Item';
 
@@ -379,7 +498,7 @@ class BfdcAccountingService
 
         if (empty($lineItems)) {
             $lineItems[] = [
-                'section' => 'Service',
+                'section' => 'Other Direct Income',
                 'subSection' => $filmPackage->name ?: 'Booking Package Fee',
                 'rateType' => 'GeneralRate',
                 'rate' => (float) $filmPackage->amount,
@@ -408,8 +527,8 @@ class BfdcAccountingService
     }
 
     /**
-     * Push billing and collection to BFDC Accounting API upon successful payment.
-     * Only calls Billing and Collection (Party and Rate-card already pushed previously).
+     * Push billing and collection to BFDC Accounting API upon successful payment
+     * in a single atomic transaction via /api/v1/billing-collection.
      */
     public function pushToAccounting(FilmPackage $filmPackage): array
     {
@@ -417,49 +536,33 @@ class BfdcAccountingService
         $formatted = $this->formatPaymentData($filmPackage);
 
         // Subrahost GUID: fdc00000-0000-0000-[type_id]-[id]
-        $bkId = (int) ($formatted['bookingId'] ?: $filmPackage->id);
         $fpId = (int) $filmPackage->id;
-        $billClientRequestId = sprintf("fdc00000-0000-0000-0001-%012x", $bkId);
-        $colClientRequestId = sprintf("fdc00000-0000-0000-0002-%012x", $fpId);
+        $clientRequestId = sprintf("fdc00000-0000-0000-0002-%012x", $fpId);
 
         try {
-            // 1. Billing API Push (POST /api/v1/billing)
-            $billingPayload = [
+            $payload = [
                 'billDate' => $formatted['billDate'],
                 'banner' => $formatted['banner'],
                 'filmName' => $formatted['filmName'],
                 'remarks' => $formatted['bookingRemarks'] ?: "Booking payment Trx: {$formatted['mrNo']}",
                 'lineItems' => $formatted['lineItems'],
-                'clientRequestId' => $billClientRequestId,
+                'collectionDate' => $formatted['collectionDate'],
+                'mrNo' => $formatted['mrNo'],
+                'collectionAmount' => $formatted['collectionAmount'],
+                'clientRequestId' => $clientRequestId,
             ];
 
             if (!empty($formatted['shift'])) {
-                $billingPayload['shift'] = $formatted['shift'];
+                $payload['shift'] = $formatted['shift'];
             }
 
-            $billResponse = $this->request('post', '/api/v1/billing', $billingPayload, $correlationId);
-
-            // 2. Collection API Push (POST /api/v1/collection)
-            $colPayload = [
-                'collectionDate' => $formatted['collectionDate'],
-                'banner' => $formatted['banner'],
-                'filmName' => $formatted['filmName'],
-                'mrNo' => $formatted['mrNo'],
-                'collectionAmount' => $formatted['collectionAmount'],
-                'clientRequestId' => $colClientRequestId,
-            ];
-
-            $colResponse = $this->request('post', '/api/v1/collection', $colPayload, $correlationId);
-
-            $isSuccess = ($colResponse->successful() || $colResponse->status() === 409) &&
-                         ($billResponse->successful() || $billResponse->status() === 409);
+            $response = $this->request('post', '/api/v1/billing-collection', $payload, $correlationId);
+            $isSuccess = $response->successful() || $response->status() === 409;
 
             return [
                 'success' => $isSuccess,
-                'status' => $colResponse->status(),
-                'billStatus' => $billResponse->status(),
-                'data' => $colResponse->json(),
-                'billData' => $billResponse->json(),
+                'status' => $response->status(),
+                'data' => $response->json(),
                 'mrNo' => $formatted['mrNo'],
             ];
         } catch (\Throwable $e) {
@@ -477,7 +580,8 @@ class BfdcAccountingService
     // =========================================================================
 
     /**
-     * Push a NOC payment (Billing & Collection) to BFDC Accounting API.
+     * Push a NOC payment (Billing & Collection) to BFDC Accounting API
+     * in a single atomic transaction via /api/v1/billing-collection.
      */
     public function pushNocToAccounting(Noc $noc): array
     {
@@ -498,21 +602,18 @@ class BfdcAccountingService
         $filmOrWork = $noc->name ?: 'NOC Certificate Application';
 
         $nocId = (int) $noc->id;
-        $billClientRequestId = sprintf("fdc00000-0000-0000-0003-%012x", $nocId);
-        $colClientRequestId = sprintf("fdc00000-0000-0000-0004-%012x", $nocId);
+        $clientRequestId = sprintf("fdc00000-0000-0000-0004-%012x", $nocId);
 
         try {
-            // 1. Billing API Push
-            $billResponse = $this->request('post', '/api/v1/billing', [
+            $response = $this->request('post', '/api/v1/billing-collection', [
                 'billDate' => $date,
                 'banner' => $banner,
                 'filmName' => $filmOrWork,
                 'shift' => 'Morning',
                 'remarks' => "NOC Fee Trx: {$mrNo}",
-                'clientRequestId' => $billClientRequestId,
                 'lineItems' => [
                     [
-                        'section' => 'Certificate',
+                        'section' => 'Other Direct Income',
                         'subSection' => 'NOC Application Fee',
                         'rateType' => 'GeneralRate',
                         'rate' => $amount,
@@ -520,26 +621,18 @@ class BfdcAccountingService
                         'quantity' => 1,
                     ]
                 ],
-            ], $correlationId);
-
-            // 2. Collection API Push
-            $colResponse = $this->request('post', '/api/v1/collection', [
                 'collectionDate' => $date,
-                'banner' => $banner,
-                'filmName' => $filmOrWork,
                 'mrNo' => $mrNo,
                 'collectionAmount' => $amount,
-                'clientRequestId' => $colClientRequestId,
+                'clientRequestId' => $clientRequestId,
             ], $correlationId);
 
-            $isSuccess = ($colResponse->successful() || $colResponse->status() === 409) &&
-                         ($billResponse->successful() || $billResponse->status() === 409);
+            $isSuccess = $response->successful() || $response->status() === 409;
 
             return [
                 'success' => $isSuccess,
-                'status' => $colResponse->status(),
-                'billStatus' => $billResponse->status(),
-                'data' => $colResponse->json(),
+                'status' => $response->status(),
+                'data' => $response->json(),
                 'mrNo' => $mrNo,
             ];
         } catch (\Throwable $e) {

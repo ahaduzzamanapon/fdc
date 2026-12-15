@@ -805,6 +805,12 @@ class MakePaymentController extends AppBaseController
             Flash::success("BFDC Accounting-এ সফলভাবে পুশ করা হয়েছে (MR No: {$result['mrNo']})");
         } else {
             $msg = $result['error'] ?? ($result['data']['message'] ?? 'পুশ সম্পন্ন হতে সমস্যা হয়েছে।');
+            if (!empty($result['data']['fieldErrors']) && is_array($result['data']['fieldErrors'])) {
+                $details = collect($result['data']['fieldErrors'])
+                    ->map(fn($e) => ($e['field'] ?? '') . ': ' . ($e['message'] ?? ''))
+                    ->implode(' | ');
+                $msg .= " ({$details})";
+            }
             Flash::error("BFDC Accounting পুশ ব্যর্থ: {$msg}");
         }
 
@@ -853,6 +859,12 @@ class MakePaymentController extends AppBaseController
             Flash::success("BFDC Accounting-এ রিফান্ড সফলভাবে পুশ করা হয়েছে (Trx: {$payment->trn_id})");
         } else {
             $msg = $result['error'] ?? ($result['data']['message'] ?? 'রিফান্ড পুশ সম্পন্ন হতে সমস্যা হয়েছে।');
+            if (!empty($result['data']['fieldErrors']) && is_array($result['data']['fieldErrors'])) {
+                $details = collect($result['data']['fieldErrors'])
+                    ->map(fn($e) => ($e['field'] ?? '') . ': ' . ($e['message'] ?? ''))
+                    ->implode(' | ');
+                $msg .= " ({$details})";
+            }
             Flash::error("BFDC Accounting রিফান্ড পুশ ব্যর্থ: {$msg}");
         }
 
