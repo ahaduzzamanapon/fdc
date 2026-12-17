@@ -112,15 +112,31 @@ class NocController extends Controller
         // Verify transaction with PayStation API
         $trxId = $request->query('transId');
         if ($request->status === 'Successful') {
+            $invoice_id = $request->invoice_number;
+            $paymentMethod = $request->input('payment_method');
+
+            if (empty($paymentMethod) && !empty($invoice_id)) {
+                try {
+                    $config = $this->getPayStationConfig();
+                    $statusRes = Http::withHeaders([
+                        'merchantId' => $config['merchant_id'],
+                        'Content-Type' => 'application/json',
+                    ])->post($config['base_url'] . '/transaction-status', ['invoice_number' => $invoice_id])->json();
+                    $paymentMethod = $statusRes['data']['payment_method'] ?? null;
+                } catch (\Throwable $e) {
+                    Log::warning('NOC PayStation payment_method lookup failed: ' . $e->getMessage());
+                }
+            }
+
             DB::beginTransaction();
             try {
                 $data = array(
                     'trx_id' => $request->trx_id,
+                    'payment_method' => $paymentMethod,
                     'status' => 'paid',
                     'created_at' => date('Y-m-d H:i:s'),
                     'updated_at' => date('Y-m-d H:i:s')
                 );
-                $invoice_id = $request->invoice_number;
                 $insert = Noc::where('token', $invoice_id)->update($data);
                 $get = Noc::where('token', $invoice_id)->firstOrFail();
                 $data1 = array(

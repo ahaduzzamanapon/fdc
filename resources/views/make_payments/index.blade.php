@@ -33,6 +33,7 @@
                             <th>{{ __('messages.amount') }}</th>
                             <th>{{ 'ইনভয়েস' }}</th>
                             <th>{{ 'লেনদেন আইডি' }}</th>
+                            <th>{{ 'পেমেন্ট মাধ্যম' }}</th>
                             <th>{{ 'অবস্থা' }}</th>
                             <th>{{ '​পর্যালোচনা' }}</th>
                             <th>{{ 'তারিখ' }}</th>
@@ -53,6 +54,7 @@
                                     <span class="text-muted">N/A</span>
                                 @endif
                             </td>
+                            <td>{{ $payment->payment_method ?? 'N/A' }}</td>
                             <td><span @class(['badge', 'text-white']) style="background-color: #8dc542;">{{ $payment->status ?? 'N/A' }}</span></td>
                             <td><span @class(['badge', 'text-white']) style="background-color: #8dc542;">{{ $payment->review_status ?? 'N/A' }}</span></td>
                             <td>{{ $payment->updated_at ? $payment->updated_at->format('M d, Y') : 'N/A' }}</td>

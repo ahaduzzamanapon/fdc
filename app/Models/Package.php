@@ -35,6 +35,7 @@ class Package extends Model
         'amount',
         'type',
         'status',
+        'payment_method',
         'description'
     ];
 

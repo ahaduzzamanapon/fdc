@@ -11,6 +11,7 @@ class MakePayment extends Model
         'amount',
         'trn_id',
         'TrxID',
+        'payment_method',
         'name',
         'type',
         'status'

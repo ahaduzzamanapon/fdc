@@ -63,6 +63,10 @@ Payment Receipt @parent
             </td>
         </tr>
         <tr>
+            <td style="padding: 4px 0; color: #555;">পেমেন্ট মাধ্যম:</td>
+            <td style="padding: 4px 0; font-weight: 600;">{{ $filmPackage->payment_method ?? 'N/A' }}</td>
+        </tr>
+        <tr>
             <td style="padding: 4px 0; color: #555;">মোট পরিমাণ:</td>
             <td style="padding: 4px 0; font-size: 14px; font-weight: bold; color: #198754;">{{ number_format($filmPackage->amount ?? 0, 2) }} BDT</td>
         </tr>

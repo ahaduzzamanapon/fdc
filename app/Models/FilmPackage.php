@@ -13,6 +13,8 @@ class FilmPackage extends Model
         'package_id',
         'amount',
         'trn_id',
+        'TrxID',
+        'payment_method',
         'status'
     ];
 

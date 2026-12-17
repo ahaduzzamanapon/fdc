@@ -23,6 +23,7 @@ class Noc extends Model
     public $fillable = [
         'name',
         'trx_id',
+        'payment_method',
         'token',
         'amount',
         'status',

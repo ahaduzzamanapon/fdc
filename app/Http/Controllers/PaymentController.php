@@ -129,16 +129,24 @@ class PaymentController extends Controller
     }
 
     /**
+     * Verify a PayStation transaction and return its data payload if successful.
+     */
+    private function verifyPayStationPayment($trxId): ?array
+    {
+        $result = $this->checkTransactionStatus($trxId);
+        if (!empty($result['status_code']) && $result['status_code'] == '200' && !empty($result['data']['trx_status']) && $result['data']['trx_status'] == 'successful') {
+            return $result['data'];
+        }
+        return null;
+    }
+
+    /**
      * Verify if a PayStation transaction was successful.
      * Returns true if status_code=200 and trx_status=success.
      */
     private function isPayStationPaymentSuccess($trxId)
     {
-        $result = $this->checkTransactionStatus($trxId);
-        if (!empty($result['status_code']) && $result['status_code'] == '200' && !empty($result['data']['trx_status']) && $result['data']['trx_status'] == 'successful') {
-            return true;
-        }
-        return false;
+        return !empty($this->verifyPayStationPayment($trxId));
     }
 
     // =============================================
@@ -179,11 +187,15 @@ class PaymentController extends Controller
         }
 
         // Verify transaction with PayStation API
-        if (!$this->isPayStationPaymentSuccess($transId)) {
+        $gatewayData = $this->verifyPayStationPayment($transId);
+        if (!$gatewayData) {
             Log::warning('PayStation CM payment verification failed', ['transId' => $transId]);
             Flash::error('Payment verification failed. Please contact support.');
             return redirect()->route('makePayments.cm_package_list');
         }
+
+        $paymentMethod = $gatewayData['payment_method'] ?? $request->input('payment_method');
+        $gatewayTrxId = $gatewayData['trx_id'] ?? $request->input('trx_id');
 
         $producer = Auth::guard('producer')->user();
         $role_id = $producer->group_id;
@@ -194,6 +206,7 @@ class PaymentController extends Controller
         DB::beginTransaction();
         try {
             $package->pay_status = 'paid';
+            $package->payment_method = $paymentMethod;
             $package->updated_by = $producer->id;
             $package->review_status = 'on process';
             $package->desk_id = $step->to_role_id;
@@ -228,11 +241,14 @@ class PaymentController extends Controller
                         $cmFilmPackage->name = $package->name;
                         $cmFilmPackage->amount = $package->amount;
                         $cmFilmPackage->trn_id = $package->trn_id;
-                        $cmFilmPackage->TrxID = $package->trn_id;
+                        $cmFilmPackage->TrxID = $gatewayTrxId ?: $package->trn_id;
+                        $cmFilmPackage->payment_method = $paymentMethod;
                         $cmFilmPackage->status = 'success';
                         $cmFilmPackage->paid_at = date('Y-m-d H:i:s');
                         $cmFilmPackage->save();
                     } else {
+                        $cmFilmPackage->TrxID = $gatewayTrxId ?: $cmFilmPackage->TrxID;
+                        $cmFilmPackage->payment_method = $paymentMethod ?: $cmFilmPackage->payment_method;
                         $cmFilmPackage->status = 'success';
                         $cmFilmPackage->paid_at = date('Y-m-d H:i:s');
                         $cmFilmPackage->save();
@@ -334,11 +350,15 @@ class PaymentController extends Controller
         }
 
         // Verify transaction with PayStation API
-        if (!$this->isPayStationPaymentSuccess($transId)) {
+        $gatewayData = $this->verifyPayStationPayment($transId);
+        if (!$gatewayData) {
             Log::warning('PayStation payment verification failed', ['transId' => $transId]);
             Flash::error('Payment verification failed. Please contact support.');
             return redirect()->route('makePayments.index');
         }
+
+        $paymentMethod = $gatewayData['payment_method'] ?? $request->input('payment_method');
+        $gatewayTrxId = $trx_id ?: ($gatewayData['trx_id'] ?? null);
 
         $producer = Auth::guard('producer')->user();
         $role_id = $producer->group_id;
@@ -351,7 +371,8 @@ class PaymentController extends Controller
             $user_id = $film_package->created_by;
             if ($user_id == $producer->id) {
                 $film_package->updated_by = $producer->id;
-                $film_package->TrxID = $trx_id;
+                $film_package->TrxID = $gatewayTrxId;
+                $film_package->payment_method = $paymentMethod;
                 $film_package->trn_id = $transId;
                 $film_package->status = 'success';
                 $film_package->review_status = 'on process';

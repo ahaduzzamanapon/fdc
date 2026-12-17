@@ -21,6 +21,7 @@ class NocPaymentResource extends JsonResource
             'mrNo' => $this->trx_id ?: ($this->token ?: $formattedNocId),
             'collectionDate' => $this->updated_at ? $this->updated_at->format('Y-m-d') : ($this->created_at ? $this->created_at->format('Y-m-d') : date('Y-m-d')),
             'collectionAmount' => (float) ($this->amount ?: 0),
+            'payment_method' => $this->payment_method,
             'status' => $this->status,
             'serviceName' => 'NOC Application Fee',
             'applicant' => [
@@ -44,6 +45,7 @@ class NocPaymentResource extends JsonResource
                 'noc_code' => $formattedNocId,
                 'token' => $this->token,
                 'trx_id' => $this->trx_id,
+                'payment_method' => $this->payment_method,
                 'paidAt' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
             ]
         ];

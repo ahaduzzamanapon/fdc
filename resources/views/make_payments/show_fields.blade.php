@@ -10,7 +10,13 @@
 
                     <th scopre="row">{!! Form::label('amount', 'Amount:') !!}</th>
                     <td>{{ $film->amount }}</td>
+                </tr>
+                <tr>
+                    <th scopre="row">Invoice / Transaction ID:</th>
+                    <td>{{ $film->trn_id ?? 'N/A' }} @if(!empty($film->TrxID)) ({{ $film->TrxID }}) @endif</td>
 
+                    <th scopre="row">Payment Method:</th>
+                    <td>{{ $film->payment_method ?? 'N/A' }}</td>
                 </tr>
             </table>
         </div>
