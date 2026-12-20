@@ -33,7 +33,7 @@ Booking Details {{ __('messages.booking_details') }} @parent
                         <div class="card-body">
                             <p><strong>{{ __('messages.status_label') }}</strong> <span class="badge text-white" style="background-color: #8dc542;">{{ $booking->status }}</span></p>
                             <p><strong>{{ __('messages.total_price') }}</strong> {{ $booking->total_price }}</p>
-                            <p><strong>{{ __('messages.created_at') }}:</strong> {{ $booking->created_at->format('M d, Y H:i A') }}</p>
+                            <p><strong>{{ __('messages.created_at') }}:</strong> {{ $booking->created_at->format('M d, Y h:i A') }}</p>
                         </div>
                     </div>
                 </div>
