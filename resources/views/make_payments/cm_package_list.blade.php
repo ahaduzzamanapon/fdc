@@ -101,7 +101,7 @@
 
             <div class="card-body">
               <div class="table-responsive">
-                  <table class="table table-bordered table-striped table-hover">
+                  <table class="table table_data table-bordered table-striped table-hover">
                       <thead class="text-white" style="background-color: #8dc542;">
                           <tr>
                               <th>{{ 'নং' }}</th>
@@ -114,7 +114,7 @@
                           </tr>
                       </thead>
                       <tbody>
-                          @forelse($filmPackage as $key => $payment)
+                          @foreach($filmPackage as $key => $payment)
                           <tr>
                               <td>{{ ++$key ?? 'N/A' }}</td>
                               <td>{{ $payment->name ?? 'N/A' }}</td>
@@ -141,11 +141,7 @@
                                 </div>
                               </td>
                           </tr>
-                          @empty
-                          <tr>
-                              <td colspan="7" class="text-center">{{ 'কোনও পেমেন্ট রেকর্ড পাওয়া যায়নি' }}</td>
-                          </tr>
-                          @endforelse
+                          @endforeach
                       </tbody>
                   </table>
               </div>

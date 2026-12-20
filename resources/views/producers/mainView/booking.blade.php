@@ -25,7 +25,7 @@
         </section>
 
         <div class="card-body table-responsive" >
-            <table class="table table-default table-hover table-striped">
+            <table class="table table_data table-default table-hover table-striped">
                 <thead>
                     <tr>
                         <th>{{ __('messages.serial') }}</th>

@@ -30,7 +30,7 @@ NOC পেমেন্ট তালিকা
 
             <div class="card-body table-responsive">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover" id="">
+                    <table class="table table_data table-bordered table-hover" id="">
                         <thead class="thead-light">
                             <tr>
                                 <th>{{ __('messages.sl_label') }}</th>
@@ -46,7 +46,7 @@ NOC পেমেন্ট তালিকা
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($nocs as $key => $noc)
+                            @foreach ($nocs as $key => $noc)
                                 <tr>
                                     <td>{{ ++$key }}</td>
                                     <td><span class="badge badge-light border">{{ $noc->token }}</span></td>
@@ -76,11 +76,7 @@ NOC পেমেন্ট তালিকা
                                         </div>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="10" class="text-center py-4 text-muted">কোনো পরিশোধিত NOC পেমেন্ট পাওয়া যায়নি।</td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>

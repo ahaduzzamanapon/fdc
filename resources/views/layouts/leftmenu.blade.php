@@ -750,8 +750,8 @@
                         <a class="nav-link {!! Request::is('producers*') ? 'active' : '' !!}"
                             href="{{ route('producers.index') }}">
                             <i class="icon im im-icon-Address-Book"></i>
-                            <i class="sidenav-mini-icon"> স </i>
-                            <span class="item-name">সকল তালিকা</span>
+                            <i class="sidenav-mini-icon"> তা </i>
+                            <span class="item-name">তালিকা</span>
                         </a>
                     </li>
                 @endif

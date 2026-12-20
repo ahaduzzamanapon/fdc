@@ -21,7 +21,8 @@ NOC তালিকা
 
             <div class="card-body table-responsive">
                 <div class="table-responsive">
-                    <table class="table" id="">
+                    <table class="table table_data" id="">
+                        <thead>
                         <tr>
                             <th>{{ __('messages.sl_label') }}</th>
                             <th>Registration No</th>
@@ -33,6 +34,8 @@ NOC তালিকা
                             <th>Designation</th>
                             <th>Download</th>
                         </tr>
+                        </thead>
+                        <tbody>
                         @foreach ($nocs as $key => $noc)
                             <tr>
                                 <td>{{ ++$key }}</td>
@@ -48,6 +51,7 @@ NOC তালিকা
                                 </td>
                             </tr>
                         @endforeach
+                        </tbody>
                     </table>
                 </div>
             </div>
