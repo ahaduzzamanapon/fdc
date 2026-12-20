@@ -183,5 +183,8 @@ class DramaApplication extends Model
 
     ];
 
-
+    public function producer()
+    {
+        return $this->belongsTo(Producer::class, 'producer_id');
+    }
 }

@@ -43,7 +43,7 @@
 
                 <tr>
                     <td>{{ $key + 1 }}</td>
-                    <td>{{ $film->organization_name }}</td>
+                    <td>{{ $film->producer?->organization_name ?: $film->organization_name }}</td>
                     <td>{{ $film->phone_number }}</td>
                     <td>{{ $film->address }}</td>
                     <td>{{ $film->bank_name }}</td>

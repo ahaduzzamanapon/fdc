@@ -35,17 +35,28 @@
                         @endif
                     </td>
                     <td>
-                        {!! Form::open(['route' => ['producers.destroy', secure_hash_id($producer->id)], 'method' => 'delete']) !!}
-                        <div class='btn-group'>
-                            <a href="{{ route('producers.show', [secure_hash_id($producer->id)]) }}"
-                                class='btn btn-outline-primary btn-xs'><i class="im im-icon-Eye" data-placement="top"
-                                    title="{{ __('messages.view') }}"></i></a>
-                            <a href="{{ route('producers.edit', [secure_hash_id($producer->id)]) }}"
-                                class='btn btn-outline-primary btn-xs'><i class="im im-icon-Pen" data-toggle="tooltip"
-                                    data-placement="top" title="{{ __('messages.edit') }}"></i></a>
-                            {!! Form::button('<i class="im im-icon-Remove" data-toggle="tooltip" data-placement="top" title="' . __('messages.delete') . '"></i>', ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-xs', 'onclick' => "return confirm('" . __('messages.are_you_sure') . "')"]) !!}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary btn-xs dropdown-toggle" type="button"
+                                id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                {{ __('messages.action_label') }}
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <a class="dropdown-item" href="{{ route('producers.show', [secure_hash_id($producer->id)]) }}">
+                                    <i class="im im-icon-Eye" data-placement="top" title="{{ __('messages.view') }}"></i> {{ __('messages.view_label') }}
+                                </a>
+                                <a class="dropdown-item" href="{{ route('producers.edit', [secure_hash_id($producer->id)]) }}">
+                                    <i class="im im-icon-Pen" data-toggle="tooltip" data-placement="top" title="{{ __('messages.edit') }}"></i> {{ __('messages.edit') }}
+                                </a>
+                                {!! Form::open(['route' => ['producers.destroy', secure_hash_id($producer->id)], 'method' => 'delete', 'style' => 'margin: 0;']) !!}
+                                    {!! Form::button('<i class="im im-icon-Remove"></i> ' . __('messages.delete'), [
+                                        'type' => 'submit',
+                                        'class' => 'dropdown-item text-danger',
+                                        'style' => 'background: none; border: none; width: 100%; text-align: left; cursor: pointer;',
+                                        'onclick' => "return confirm('" . __('messages.are_you_sure') . "')"
+                                    ]) !!}
+                                {!! Form::close() !!}
+                            </div>
                         </div>
-                        {!! Form::close() !!}
                     </td>
                 </tr>
             @endforeach

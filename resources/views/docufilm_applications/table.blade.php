@@ -17,7 +17,7 @@
                     <td>{{ $key + 1 }}</td>
                     <td>{{ $film->film_title }}</td>
                     <td>{{ $film->applicant_name }}</td>
-                    <td>{{ $film->organization_name }}</td>
+                    <td>{{ $film->producer?->organization_name ?: $film->organization_name }}</td>
                     <td>{{ ucfirst($film->status) }}</td>
                     <td>{{ isset(get_role($film->desk_id)->name) ? Str::ucfirst(get_role($film->desk_id)->name) : '' }}</td>
                     <td>

@@ -514,6 +514,7 @@ class BfdcAccountingService
             'mrNo' => $mrNo,
             'collectionDate' => $collectionDate,
             'collectionAmount' => (float) $filmPackage->amount,
+            'receiveIn' => $filmPackage->payment_method,
             'status' => $filmPackage->status,
             'banner' => $banner,
             'filmName' => $filmTitle,
@@ -549,6 +550,7 @@ class BfdcAccountingService
                 'collectionDate' => $formatted['collectionDate'],
                 'mrNo' => $formatted['mrNo'],
                 'collectionAmount' => $formatted['collectionAmount'],
+                'receiveIn' => $formatted['receiveIn'] ?: null,
                 'clientRequestId' => $clientRequestId,
             ];
 
@@ -624,6 +626,7 @@ class BfdcAccountingService
                 'collectionDate' => $date,
                 'mrNo' => $mrNo,
                 'collectionAmount' => $amount,
+                'receiveIn' => $noc->payment_method ?: null,
                 'clientRequestId' => $clientRequestId,
             ], $correlationId);
 

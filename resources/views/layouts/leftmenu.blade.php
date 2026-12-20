@@ -700,40 +700,52 @@
     @endif
 
     {{-- নিবন্ধন অ্যাপ্লিকেশন --}}
-    @if (can('registration_flow'))
+    @if (can('registration_flow') || can('producers_table'))
         <li class="nav-item">
-            <a class="nav-link {!! Request::is('producer/registration_list*') ? 'active' : '' !!}" data-bs-toggle="collapse"
-                href="#reg_list" role="button" aria-expanded="false" aria-controls="hr">
+            <a class="nav-link {!! Request::is('producer/registration_list*') || Request::is('producers*') ? 'active' : '' !!}" data-bs-toggle="collapse"
+                href="#reg_list" role="button" aria-expanded="false" aria-controls="reg_list">
                 <i class="icon im im-icon-File-Clipboard"></i>
                 <span class="item-name">নিবন্ধন অ্যাপ্লিকেশন</span>
                 <i class="right-icon im im-icon-Arrow-Right"></i>
             </a>
-            <ul class="sub-nav collapse {!! Request::is('producer/registration_list*') ? 'show' : '' !!}" id="reg_list"
+            <ul class="sub-nav collapse {!! Request::is('producer/registration_list*') || Request::is('producers*') ? 'show' : '' !!}" id="reg_list"
                 data-bs-parent="#sidebar-menu">
-                <li class="nav-item">
-                    <a class="nav-link {!! Request::is('producer/registration_list/pending') ? 'active' : '' !!}"
-                        href="{{ route('producer.registration_list', 'pending') }}">
-                        <i class="icon im im-icon-Settings-Window"></i>
-                        <i class="sidenav-mini-icon"> প </i>
-                        <span class="item-name"> পেন্ডিং </span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {!! Request::is('producer/registration_list/verified') ? 'active' : '' !!}"
-                        href="{{ route('producer.registration_list', 'verified') }}">
-                        <i class="icon im im-icon-Settings-Window"></i>
-                        <i class="sidenav-mini-icon"> অ </i>
-                        <span class="item-name"> অনুমোদিত </span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {!! Request::is('producer/registration_list/rejected') ? 'active' : '' !!}"
-                        href="{{ route('producer.registration_list', 'rejected') }}">
-                        <i class="icon im im-icon-Settings-Window"></i>
-                        <i class="sidenav-mini-icon"> প </i>
-                        <span class="item-name"> প্রত্যাখ্যাত </span>
-                    </a>
-                </li>
+                @if (can('registration_flow'))
+                    <li class="nav-item">
+                        <a class="nav-link {!! Request::is('producer/registration_list/pending') ? 'active' : '' !!}"
+                            href="{{ route('producer.registration_list', 'pending') }}">
+                            <i class="icon im im-icon-Settings-Window"></i>
+                            <i class="sidenav-mini-icon"> প </i>
+                            <span class="item-name"> পেন্ডিং </span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {!! Request::is('producer/registration_list/verified') ? 'active' : '' !!}"
+                            href="{{ route('producer.registration_list', 'verified') }}">
+                            <i class="icon im im-icon-Settings-Window"></i>
+                            <i class="sidenav-mini-icon"> অ </i>
+                            <span class="item-name"> অনুমোদিত </span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {!! Request::is('producer/registration_list/rejected') ? 'active' : '' !!}"
+                            href="{{ route('producer.registration_list', 'rejected') }}">
+                            <i class="icon im im-icon-Settings-Window"></i>
+                            <i class="sidenav-mini-icon"> প </i>
+                            <span class="item-name"> প্রত্যাখ্যাত </span>
+                        </a>
+                    </li>
+                @endif
+                @if (can('producers_table'))
+                    <li class="nav-item">
+                        <a class="nav-link {!! Request::is('producers*') ? 'active' : '' !!}"
+                            href="{{ route('producers.index') }}">
+                            <i class="icon im im-icon-Address-Book"></i>
+                            <i class="sidenav-mini-icon"> স </i>
+                            <span class="item-name">সকল তালিকা</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
         </li>
     @endif
@@ -743,16 +755,6 @@
             <a class="nav-link {!! Request::is('profile') ? 'active' : '' !!}" aria-current="page" href="{{ url('/profile') }}">
                 <i class="icon im im-icon-Home"></i>
                 <span class="item-name">{{ __('messages.profile') }}</span>
-            </a>
-        </li>
-    @endif
-
-    @if (can('producers_table'))
-        <li class="nav-item">
-            <a class="nav-link {!! Request::is('producers*') ? 'active' : '' !!}" aria-current="page"
-                href="{{ route('producers.index') }}">
-                <i class="icon im im-icon-Address-Book"></i>
-                <span class="item-name">{{ __('messages.producer') }}</span>
             </a>
         </li>
     @endif

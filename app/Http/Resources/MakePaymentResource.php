@@ -139,7 +139,7 @@ class MakePaymentResource extends JsonResource
             'mrNo' => $mrNo,
             'collectionDate' => $date,
             'collectionAmount' => (float) $this->amount,
-            'payment_method' => $this->payment_method,
+            'receiveIn' => $this->payment_method,
             'status' => $this->status,
             'banner' => $banner,
             'filmName' => $filmTitle,
@@ -152,7 +152,7 @@ class MakePaymentResource extends JsonResource
             'auditTrail' => [
                 'trn_id' => $this->trn_id,
                 'TrxID' => $this->TrxID,
-                'payment_method' => $this->payment_method,
+                'receiveIn' => $this->payment_method,
                 'party_code' => $formattedPartyId,
                 'application_code' => $formattedAppId,
                 'package_id' => $this->package_id,
