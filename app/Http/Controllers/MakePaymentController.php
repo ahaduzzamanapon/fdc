@@ -286,9 +286,19 @@ class MakePaymentController extends AppBaseController
     public function paid_table(Request $request)
     {
         if (!Auth::guard('producer')->check()) {
-            $films = FilmPackage::latest()->whereIn('status', ['success', 'refound'])->get();
+            $films = FilmPackage::latest()->where('status', 'success')->get();
         } else {
-            $films = FilmPackage::latest()->whereIn('status', ['success', 'refound'])->where('created_by', Auth::guard('producer')->user()->id)->get();
+            $films = FilmPackage::latest()->where('status', 'success')->where('created_by', Auth::guard('producer')->user()->id)->get();
+        }
+        return view('make_payments.index')->with('filmPackage', $films);
+    }
+
+    public function refund_table(Request $request)
+    {
+        if (!Auth::guard('producer')->check()) {
+            $films = FilmPackage::latest()->whereIn('status', ['refound', 'refund'])->get();
+        } else {
+            $films = FilmPackage::latest()->whereIn('status', ['refound', 'refund'])->where('created_by', Auth::guard('producer')->user()->id)->get();
         }
         return view('make_payments.index')->with('filmPackage', $films);
     }

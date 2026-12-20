@@ -688,6 +688,15 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link {!! Request::is('makePayments_refund_table*') ? 'active' : '' !!}"
+                        href="{{ route('makePayments.refund.table') }}">
+                        <i class="icon im im-icon-Settings-Window"></i>
+                        <i class="sidenav-mini-icon"> রি </i>
+                        <span class="item-name"> রিফান্ড তালিকা </span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link {!! Request::is('makePayments_cp_forward_table*') ? 'active' : '' !!}"
                         href="{{ route('makePayments.cp.forward.table') }}">
                         <i class="icon im im-icon-Settings-Window"></i>
