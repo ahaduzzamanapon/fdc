@@ -36,35 +36,39 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $bookings = Booking::where('status', '!=', 'reject')
+        $bookings = Booking::whereNotIn('status', ['reject', 'rejected', 'draft'])
+            ->selectRaw("
+                    COUNT(*) AS totalRow,
+                    SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
+                    SUM(CASE WHEN status IN ('approved', 'success') THEN 1 ELSE 0 END) AS approveRow
+                ")
+            ->first();
+        $films = FilmApplication::where('category', 'film')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
                     SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approveRow
                 ")
             ->first();
-        $films = FilmApplication::where('status', '!=', 'reject')
+        $dramas = DramaApplication::where('category', 'drama')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
                     SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approveRow
                 ")
             ->first();
-        $dramas = DramaApplication::where('status', '!=', 'reject')
+        $docufilms = DocufilmApplication::where('category', 'docufilm')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
                     SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approveRow
                 ")
             ->first();
-        $docufilms = DocufilmApplication::where('status', '!=', 'reject')
-            ->selectRaw("
-                    COUNT(*) AS totalRow,
-                    SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
-                    SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approveRow
-                ")
-            ->first();
-        $reality = RealityApplication::where('status', '!=', 'reject')
+        $reality = RealityApplication::where('category', 'reality')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,

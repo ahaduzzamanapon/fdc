@@ -732,15 +732,16 @@ class ProducerController extends AppBaseController
         }
         $producer_id = Auth::guard('producer')->user()->id;
         $bookings = Booking::where('producer_id', $producer_id)
-            ->where('status', '!=', 'reject')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
-                    SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approveRow
+                    SUM(CASE WHEN status IN ('approved', 'success') THEN 1 ELSE 0 END) AS approveRow
                 ")
             ->first();
         $films = Film::where('producer_id', $producer_id)
-            ->where('status', '!=', 'reject')
+            ->where('category', 'film')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
@@ -748,7 +749,8 @@ class ProducerController extends AppBaseController
                 ")
             ->first();
         $dramas = DramaApplication::where('producer_id', $producer_id)
-            ->where('status', '!=', 'reject')
+            ->where('category', 'drama')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
@@ -756,7 +758,8 @@ class ProducerController extends AppBaseController
                 ")
             ->first();
         $docufilms = DocufilmApplication::where('producer_id', $producer_id)
-            ->where('status', '!=', 'reject')
+            ->where('category', 'docufilm')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
@@ -764,7 +767,8 @@ class ProducerController extends AppBaseController
                 ")
             ->first();
         $reality = RealityApplication::where('producer_id', $producer_id)
-            ->where('status', '!=', 'reject')
+            ->where('category', 'reality')
+            ->whereNotIn('status', ['reject', 'rejected', 'draft'])
             ->selectRaw("
                     COUNT(*) AS totalRow,
                     SUM(CASE WHEN status = 'on process' THEN 1 ELSE 0 END) AS pendingRow,
